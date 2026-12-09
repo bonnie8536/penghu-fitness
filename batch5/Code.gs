@@ -6,6 +6,7 @@
 //   第 1 列標題、第 2 列欄名，資料從第 3 列開始。
 //   找 C 欄（姓名）第一個空白列，只寫 B–G 欄和 I–Q 欄；A 欄序號、H 欄年齡、R 欄以後都是公式，不要寫。
 
+const SHEET_ID = "1AYP5UeyHp1jwcTA6J36cXT9Ng5ERQG8QE19D8ee8Nw0";
 const SHEET_NAME = "報名資料（第五梯次）";
 const FIRST_ROW = 3;
 
@@ -59,7 +60,9 @@ function submit_(p) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+    const ss = SpreadsheetApp.openById(SHEET_ID);
+    if (ss.getSpreadsheetTimeZone() !== "Asia/Taipei") ss.setSpreadsheetTimeZone("Asia/Taipei");
+    const sh = ss.getSheetByName(SHEET_NAME);
     if (!sh) throw new Error("找不到分頁：" + SHEET_NAME);
     const last = Math.max(sh.getLastRow(), FIRST_ROW);
     const n = last - FIRST_ROW + 1;
@@ -77,9 +80,8 @@ function submit_(p) {
     for (let i = 0; i < n; i++) { if (!String(names[i][0]).trim()) { row = FIRST_ROW + i; break; } }
     if (row < 0) row = last + 1;
 
-    const [y, m, dd] = d.birth.split("-").map(Number);
-    const birth = new Date(y, m - 1, dd);
-    const date = d.date ? (() => { const [a, b, c] = d.date.split("-").map(Number); return new Date(a, b - 1, c); })() : "";
+    const birth = Utilities.parseDate(d.birth, "Asia/Taipei", "yyyy-MM-dd");
+    const date = d.date ? Utilities.parseDate(d.date, "Asia/Taipei", "yyyy-MM-dd") : "";
 
     // B–G：報名時間、姓名、聯絡電話、LINE ID、性別、出生日期
     sh.getRange(row, 2, 1, 6).setValues([[new Date(), d.name, "'" + d.phone, d.line, d.sex, birth]]);
