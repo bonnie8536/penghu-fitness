@@ -7,7 +7,7 @@
 <link rel="shortcut icon" href="favicon.png?v=1">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>澎湖肌力動起來 第五梯次</title>
-<meta name="claude:search" content="運動班招生網頁草稿：2027 健康增肌多元運動班第五梯次，列出課程日期與主題、上課地點、方案價格，並有分五步的線上報名表：選方案、基本資料、緊急聯絡人、健康聲明、確認送出，即時計算應繳金額。版面沿用海報的紫、粉、螢光黃配色與跑道弧線，像一張可以報名的招生海報。">
+<meta name="claude:search" content="運動班招生網頁草稿：2027 健康增肌多元運動班第五梯次，列出課程日期與主題、上課地點、方案價格，並有分四步的線上報名表：選方案、基本資料、健康聲明、確認送出，即時計算應繳金額。版面沿用海報的紫、粉、螢光黃配色與跑道弧線，像一張可以報名的招生海報。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -243,7 +243,7 @@ body{background:transparent}
     <div>
       <h2>線上報名</h2>
       <form id="f" novalidate>
-        <ol class="steps" id="steps"><li>選方案</li><li>基本資料</li><li>緊急聯絡人</li><li>健康聲明</li><li>確認送出</li></ol>
+        <ol class="steps" id="steps"><li>選方案</li><li>基本資料</li><li>健康聲明</li><li>確認送出</li></ol>
         <fieldset data-s="0"><legend>第 1 步：選方案</legend>
           <div><span class="lbl">身分別<span class="req">*</span></span>
             <div class="seg"><label><input type="radio" name="who" value="澎湖鄉親" checked>澎湖鄉親</label><label><input type="radio" name="who" value="協會會員">協會會員</label></div></div>
@@ -261,19 +261,13 @@ body{background:transparent}
             <div class="bd"><select id="by" aria-label="出生年"></select><select id="bm" aria-label="出生月"></select><select id="bday" aria-label="出生日"></select></div>
             <p class="hint">用來統計年齡層，不會公開。本頁不收身分證字號。</p></div>
         </fieldset>
-        <fieldset data-s="2" hidden><legend>第 3 步：緊急聯絡人</legend>
-          <p class="hint">上課時身體不舒服，我們會聯絡這位。</p>
-          <div><label for="ename">聯絡人姓名<span class="req">*</span></label><input id="ename" type="text"></div>
-          <div><label for="erel">關係<span class="req">*</span></label><select id="erel"><option value="">請選擇</option><option>配偶</option><option>子女</option><option>父母</option><option>兄弟姊妹</option><option>朋友</option><option>其他</option></select></div>
-          <div><label for="ephone">聯絡人電話<span class="req">*</span></label><input id="ephone" type="tel" inputmode="tel" placeholder="0912345678"></div>
-        </fieldset>
-        <fieldset data-s="3" hidden><legend>第 4 步：健康聲明</legend>
+                <fieldset data-s="2" hidden><legend>第 3 步：健康聲明</legend>
           <label class="ck"><input type="checkbox" id="h1">我目前的身體狀況可以參加運動課程。</label>
           <label class="ck"><input type="checkbox" id="h2">如有慢性病、近期開刀或受傷，我已先問過醫師，上課時也會告訴教練。</label>
           <label class="ck"><input type="checkbox" id="h3">上課時若身體不舒服，我會馬上停下來並告訴教練。</label>
           <div><label for="memo">要讓教練知道的狀況（選填）</label><textarea id="memo" placeholder="例如：膝蓋舊傷、血壓偏高"></textarea><p class="hint">只給教練參考，不會公開。不用寫病歷。</p></div>
         </fieldset>
-        <fieldset data-s="4" hidden><legend>第 5 步：繳費與確認</legend>
+        <fieldset data-s="3" hidden><legend>第 4 步：繳費與確認</legend>
           <div><span class="lbl">繳費方式</span>
             <p style="margin:0"><input type="radio" name="pay" value="轉帳" checked hidden>以轉帳匯款為主。<br>請在<b>報名後 3 天內</b>完成轉帳，才算保留名額。</p><div class="acct"><div><small>郵局代號</small><b>700 中華郵政</b></div><div><small>帳號</small><b>0041029-0667795</b></div><div><small>戶名</small><b>澎湖縣皇家樂活健康運動協會許怡節</b></div><div><small>分局</small><b>苓雅郵局</b></div></div></div>
           <div id="last5w"><label for="last5">轉帳帳號後五碼（已轉帳再填）</label><input id="last5" type="text" inputmode="numeric" maxlength="5"></div>
@@ -386,19 +380,14 @@ body{background:transparent}
       if (!val('sex')) return '請選男或女。';
       if (age() === null) return '生日的年、月、日都要選喔。';
     }
-    if (i === 2) {
-      if (!$('ename').value.trim()) return '請寫上緊急聯絡人的姓名。';
-      if (!$('erel').value) return '請選緊急聯絡人跟您的關係。';
-      if (!/^0\d{8,9}$/.test(tel($('ephone').value))) return '緊急聯絡人電話好像少了幾碼，請再看一下。';
-    }
-    if (i === 3 && !['h1','h2','h3'].every(k => $(k).checked)) return '三項健康聲明都要打勾，才能報名。';
-    if (i === 4 && $('last5').value && !/^\d{5}$/.test($('last5').value)) return '轉帳後五碼是 5 個數字。還沒轉帳可以先空著。';
+    if (i === 2 && !['h1','h2','h3'].every(k => $(k).checked)) return '三項健康聲明都要打勾，才能報名。';
+    if (i === 3 && $('last5').value && !/^\d{5}$/.test($('last5').value)) return '轉帳後五碼是 5 個數字。還沒轉帳可以先空著。';
     return '';
   };
   const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const review = () => {
     const d = val('plan') === 'one' ? md(val('d')).t : '全部 6 堂＋加贈 2 堂';
-    const R = [['方案', P[val('plan')].name], ['日期', d], ['身分', val('who')], ['應繳', $('amt').textContent], ['姓名', $('name').value.trim()], ['手機', tel($('phone').value)], ['性別', val('sex')], ['年齡', age() + ' 歲'], ['緊急聯絡人', `${$('ename').value.trim()}（${$('erel').value}）${tel($('ephone').value)}`]];
+    const R = [['方案', P[val('plan')].name], ['日期', d], ['身分', val('who')], ['應繳', $('amt').textContent], ['姓名', $('name').value.trim()], ['手機', tel($('phone').value)], ['性別', val('sex')], ['年齡', age() + ' 歲']];
     $('rev').innerHTML = R.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
   };
   const show = i => {
@@ -425,7 +414,7 @@ body{background:transparent}
     const q = {action:'submit', name:$('name').value.trim(), phone:tel($('phone').value), line:'', sex:val('sex'),
       birth:`${$('by').value}-${pad($('bm').value)}-${pad($('bday').value)}`, who:val('who'), plan:val('plan') === 'one' ? '單堂體驗' : '8堂完整課程',
       date:val('plan') === 'one' ? val('d') : '', last5:$('last5').value.trim(), memo:$('memo').value.trim(),
-      ename:$('ename').value.trim(), erel:$('erel').value, ephone:tel($('ephone').value), health:'已同意'};
+      ename:'', erel:'', ephone:'', health:'已同意'};
     const btn = $('send'); btn.disabled = true; btn.textContent = '送出中…';
     const cb = 'cb' + Date.now(), sc = document.createElement('script');
     const fail = m => { btn.disabled = false; btn.textContent = '確認送出'; $('err').textContent = m || '網路好像不太穩，請再按一次「確認送出」。'; };

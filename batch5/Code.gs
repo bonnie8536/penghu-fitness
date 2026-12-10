@@ -54,7 +54,8 @@ function submit_(p) {
   if (d.plan === "單堂體驗" && DATES.indexOf(d.date) < 0) return bad_("請選體驗日期。");
   if (d.plan !== "單堂體驗") d.date = "";
   if (d.last5 && !/^\d{5}$/.test(d.last5)) return bad_("轉帳後五碼要 5 個數字。");
-  if (!d.ename || REL.indexOf(d.erel) < 0 || !/^0\d{8,9}$/.test(d.ephone)) return bad_("緊急聯絡人資料不完整。");
+  // 緊急聯絡人已改為不收（2026-12-11），有填才檢查格式
+  if (d.erel && REL.indexOf(d.erel) < 0) return bad_("緊急聯絡人關係不對。");
   if (d.health !== "已同意") return bad_("請勾選健康聲明。");
 
   const lock = LockService.getScriptLock();
@@ -86,7 +87,7 @@ function submit_(p) {
     // B–G：報名時間、姓名、聯絡電話、LINE ID、性別、出生日期
     sh.getRange(row, 2, 1, 6).setValues([[new Date(), d.name, "'" + d.phone, d.line, d.sex, birth]]);
     // I–Q：身分別、報名方案、單堂日期、轉帳後五碼、特殊狀況或備註、緊急聯絡人姓名、關係、電話、健康聲明
-    sh.getRange(row, 9, 1, 9).setValues([[d.who, d.plan, date, d.last5 ? "'" + d.last5 : "", d.memo, d.ename, d.erel, "'" + d.ephone, d.health]]);
+    sh.getRange(row, 9, 1, 9).setValues([[d.who, d.plan, date, d.last5 ? "'" + d.last5 : "", d.memo, d.ename, d.erel, d.ephone ? "'" + d.ephone : "", d.health]]);
     SpreadsheetApp.flush();
   } finally {
     lock.releaseLock();
