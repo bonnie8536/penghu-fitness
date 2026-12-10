@@ -254,7 +254,7 @@ body{background:transparent}
         <fieldset data-s="1" hidden><legend>第 2 步：基本資料</legend>
           <div><label for="name">姓名<span class="req">*</span></label><input id="name" type="text" autocomplete="name"></div>
           <div><label for="phone">手機號碼<span class="req">*</span></label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0912345678"></div>
-          <div><label for="line">LINE ID（選填）</label><input id="line" type="text"></div>
+          
           <div><span class="lbl">性別<span class="req">*</span></span>
             <div class="seg"><label><input type="radio" name="sex" value="男">男</label><label><input type="radio" name="sex" value="女">女</label></div></div>
           <div><span class="lbl">生日<span class="req">*</span> <span class="hint" id="age"></span></span>
@@ -422,7 +422,7 @@ body{background:transparent}
     const done = () => { $('okt').textContent = `${$('name').value.trim()} 您好，已收到「${P[val('plan')].name}」的報名，應繳 ${$('amt').textContent}。`; f.hidden = true; $('ok').hidden = false; };
     if (!SCRIPT_URL) { done(); return; }
     const pad = n => String(n).padStart(2, '0');
-    const q = {action:'submit', name:$('name').value.trim(), phone:tel($('phone').value), line:$('line').value.trim(), sex:val('sex'),
+    const q = {action:'submit', name:$('name').value.trim(), phone:tel($('phone').value), line:'', sex:val('sex'),
       birth:`${$('by').value}-${pad($('bm').value)}-${pad($('bday').value)}`, who:val('who'), plan:val('plan') === 'one' ? '單堂體驗' : '8堂完整課程',
       date:val('plan') === 'one' ? val('d') : '', last5:$('last5').value.trim(), memo:$('memo').value.trim(),
       ename:$('ename').value.trim(), erel:$('erel').value, ephone:tel($('ephone').value), health:'已同意'};
