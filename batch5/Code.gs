@@ -4,7 +4,7 @@
 //
 // 寫入規則（配合整合表的預放公式）：
 //   第 1 列標題、第 2 列欄名，資料從第 3 列開始。
-//   找 C 欄（姓名）第一個空白列，只寫 B–G 欄和 I–Q 欄；A 欄序號、H 欄年齡、R 欄以後都是公式，不要寫。
+//   依第 2 列欄名找欄位，找「姓名」欄第一個空白列寫入；公式欄（序號、年齡、金額…）不寫。
 
 const SHEET_ID = "1AYP5UeyHp1jwcTA6J36cXT9Ng5ERQG8QE19D8ee8Nw0";
 const SHEET_NAME = "報名資料（第五梯次）";
@@ -65,14 +65,26 @@ function submit_(p) {
     if (ss.getSpreadsheetTimeZone() !== "Asia/Taipei") ss.setSpreadsheetTimeZone("Asia/Taipei");
     const sh = ss.getSheetByName(SHEET_NAME);
     if (!sh) throw new Error("找不到分頁：" + SHEET_NAME);
+    // 依第 2 列欄名找欄位（2026-12-12 改）：試算表增刪欄位後也不會寫錯格。
+    // 只寫下面這些欄；序號、年齡、金額等公式欄一律不碰。
+    const head = sh.getRange(2, 1, 1, sh.getLastColumn()).getValues()[0].map(h => String(h).replace(/\s/g, ""));
+    const col = name => { const i = head.indexOf(name); return i < 0 ? 0 : i + 1; };
+    const C = { time: col("報名時間"), name: col("姓名"), phone: col("聯絡電話"), sex: col("性別"), birth: col("出生日期"),
+                who: col("身分別"), plan: col("報名方案"), date: col("單堂日期"), last5: col("轉帳後五碼"), memo: col("特殊狀況或備註"),
+                health: col("健康聲明"), line: col("LINEID"), ename: col("緊急聯絡人姓名"), erel: col("關係"), ephone: col("電話") };
+    const must = ["time", "name", "phone", "sex", "birth", "who", "plan", "last5", "memo", "health"];
+    const miss = must.filter(k => !C[k]);
+    if (miss.length) throw new Error("試算表第 2 列找不到欄位：" + miss.join(","));
+
     const last = Math.max(sh.getLastRow(), FIRST_ROW);
     const n = last - FIRST_ROW + 1;
-    const names = sh.getRange(FIRST_ROW, 3, n, 2).getValues(); // C 姓名、D 電話
+    const names = sh.getRange(FIRST_ROW, C.name, n, 1).getValues();
+    const phones = sh.getRange(FIRST_ROW, C.phone, n, 1).getValues();
+    const plans = sh.getRange(FIRST_ROW, C.plan, n, 1).getValues();
 
     // 同名同電話同方案視為重複報名
-    const plans = sh.getRange(FIRST_ROW, 10, n, 1).getValues();
     for (let i = 0; i < n; i++) {
-      if (String(names[i][0]).trim() === d.name && String(names[i][1]).replace(/\D/g, "") === d.phone && plans[i][0] === d.plan) {
+      if (String(names[i][0]).trim() === d.name && String(phones[i][0]).replace(/\D/g, "") === d.phone && plans[i][0] === d.plan) {
         return { status: "duplicate", message: "您已經報名過這個方案了，不用再送一次。" };
       }
     }
@@ -83,11 +95,14 @@ function submit_(p) {
 
     const birth = Utilities.parseDate(d.birth, "Asia/Taipei", "yyyy-MM-dd");
     const date = d.date ? Utilities.parseDate(d.date, "Asia/Taipei", "yyyy-MM-dd") : "";
-
-    // B–G：報名時間、姓名、聯絡電話、LINE ID、性別、出生日期
-    sh.getRange(row, 2, 1, 6).setValues([[new Date(), d.name, "'" + d.phone, d.line, d.sex, birth]]);
-    // I–Q：身分別、報名方案、單堂日期、轉帳後五碼、特殊狀況或備註、緊急聯絡人姓名、關係、電話、健康聲明
-    sh.getRange(row, 9, 1, 9).setValues([[d.who, d.plan, date, d.last5 ? "'" + d.last5 : "", d.memo, d.ename, d.erel, d.ephone ? "'" + d.ephone : "", d.health]]);
+    const put = (k, v) => { if (C[k]) sh.getRange(row, C[k]).setValue(v); };
+    put("time", new Date()); put("name", d.name); put("phone", "'" + d.phone); put("sex", d.sex); put("birth", birth);
+    put("who", d.who); put("plan", d.plan); put("date", date); put("last5", d.last5 ? "'" + d.last5 : "");
+    put("memo", d.memo); put("health", d.health);
+    if (d.line) put("line", d.line);
+    if (d.ename) put("ename", d.ename);
+    if (d.erel) put("erel", d.erel);
+    if (d.ephone) put("ephone", "'" + d.ephone);
     SpreadsheetApp.flush();
   } finally {
     lock.releaseLock();
